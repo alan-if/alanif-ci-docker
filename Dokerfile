@@ -1,0 +1,28 @@
+# Jenkins Docker "Attach" agent image — Ubuntu 24.04 + Java 17
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive TZ=Europe/Stockholm
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ >/etc/timezone
+
+# Bas: Java 17 (räcker för remoting), plus några vanliga verktyg
+RUN apt-get update && apt-get -y upgrade && \
+    apt-get install -y --no-install-recommends \
+      openjdk-17-jre-headless ca-certificates curl unzip git \
+      build-essential make cmake gcc g++ \
+    && rm -rf /var/lib/apt/lists/*
+
+# Skapa jenkins-user och hem
+RUN useradd -m -d /home/jenkins -s /bin/bash jenkins
+USER jenkins
+WORKDIR /home/jenkins
+
+# (Valfritt) Om du behöver WindowsGlk:
+# ARG WINGLK_URL=
+# RUN if [ -n "$WINGLK_URL" ]; then \
+#       mkdir -p /home/jenkins/WindowsGlk && \
+#       curl -fSL "$WINGLK_URL" -o /tmp/WindowsGlk-151.zip && \
+#       unzip -d /home/jenkins/WindowsGlk /tmp/WindowsGlk-151.zip && \
+#       rm -f /tmp/WindowsGlk-151.zip; \
+#     fi
+
+# Ingen CMD/ENTRYPOINT här — Jenkins Docker-plugin sätter kommandot själv (Attach).
